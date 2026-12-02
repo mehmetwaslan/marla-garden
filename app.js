@@ -34,7 +34,7 @@ function revealBrief(){
 }
 document.querySelector('#view-brief')?.addEventListener('click',revealBrief);
 enquiryForm?.addEventListener('input',()=>{const text=document.querySelector('#brief-text');if(text&&!document.querySelector('#brief-copy').hidden)text.value=enquiryText(enquiryForm)});
-const MG_FORM={endpoint:'https://formsubmit.co/ajax/info@marlalondon.co.uk',cc:'mehmetwaslan@gmail.com',cloud:'jxsoszmk',preset:'website_enquiry',maxFiles:10,maxMB:10};
+const MG_FORM={endpoint:'https://script.google.com/macros/s/AKfycbyrXM1FEI_Uz4nS_QnBVuWZJyHf6e2w6qAxEEUr2TobTuIQF3lxIrPCnXBg2fKCLwJp/exec',cloud:'jxsoszmk',preset:'website_enquiry',maxFiles:10,maxMB:10};
 const mgFiles=[];
 function mgFileSize(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
 function mgRenderFiles(){
@@ -81,19 +81,18 @@ enquiryForm?.addEventListener('submit',async e=>{
  const status=document.querySelector('#form-status'),button=form.querySelector('[type="submit"]');
  if(mgFiles.some(f=>f.status==='uploading')){status.textContent='Please wait a moment, your files are still uploading.';return;}
  const done=mgFiles.filter(f=>f.status==='done');
- const attachments=done.map((f,i)=>`(${i+1}) ${f.name} : ${f.url} `).join(' | ');
- const payload={
-  _subject:'New Marla Garden enquiry - marlagarden.co.uk',_replyto:form.elements.email.value.trim(),_cc:MG_FORM.cc,_template:'table',_captcha:'false',
+  const payload={
+  botcheck:form.elements._honey?.value||'',
   Name:form.elements.name.value.trim(),Email:form.elements.email.value.trim(),'London postcode':form.elements.postcode.value.trim(),
   'Design reference':form.elements.model.value.trim()||'Still exploring','Design direction':form.elements.style.value,
   'Approximate dimensions':form.elements.dimensions.value.trim()||'To be discussed','Plans':form.elements.brief.value.trim(),
-  Attachments:attachments||'None',_honey:form.elements._honey?.value||''
+  Files:done.map(f=>({name:f.name,url:f.url}))
  };
  form.dataset.sending='true';button.disabled=true;const label=button.innerHTML;button.textContent='Sending…';status.textContent='Sending your enquiry…';
  try{
-  const response=await fetch(MG_FORM.endpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(30000)});
+  const response=await fetch(MG_FORM.endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),signal:AbortSignal.timeout(30000)});
   const result=await response.json();
-  if(!response.ok||String(result.success)!=='true')throw new Error('submission failed');
+  if(!response.ok||result.success!==true)throw new Error('submission failed');
   status.textContent='Thank you. Your Marla Garden enquiry has been received. We will be in touch shortly.';
   form.reset();mgFiles.length=0;mgRenderFiles();document.querySelector('#brief-copy').hidden=true;
   updateWhatsAppBrief();
