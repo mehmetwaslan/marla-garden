@@ -34,22 +34,68 @@ function revealBrief(){
 }
 document.querySelector('#view-brief')?.addEventListener('click',revealBrief);
 enquiryForm?.addEventListener('input',()=>{const text=document.querySelector('#brief-text');if(text&&!document.querySelector('#brief-copy').hidden)text.value=enquiryText(enquiryForm)});
+const MG_FORM={endpoint:'https://formsubmit.co/ajax/info@marlalondon.co.uk',cc:'mehmetwaslan@gmail.com',cloud:'jxsoszmk',preset:'website_enquiry',maxFiles:10,maxMB:10};
+const mgFiles=[];
+function mgFileSize(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+function mgRenderFiles(){
+ const list=document.querySelector('#file-list');if(!list)return;
+ list.innerHTML='';
+ mgFiles.forEach(item=>{
+  const row=document.createElement('div');row.className='file-row'+(item.status==='error'?' is-error':'');
+  const name=document.createElement('span');name.className='file-name';name.textContent=item.name;
+  const meta=document.createElement('span');meta.className='file-meta';meta.textContent=item.status==='uploading'?Math.round(item.progress*100)+'%':item.status==='error'?'Failed':mgFileSize(item.size);
+  const remove=document.createElement('button');remove.type='button';remove.className='file-remove';remove.setAttribute('aria-label','Remove '+item.name);remove.textContent='×';
+  remove.addEventListener('click',()=>{const i=mgFiles.indexOf(item);if(i>-1)mgFiles.splice(i,1);mgRenderFiles()});
+  const bar=document.createElement('span');bar.className='file-bar';bar.style.width=(item.status==='uploading'?item.progress*100:0)+'%';
+  row.append(name,meta,remove,bar);list.append(row);
+ });
+}
+function mgUpload(file){
+ const item={name:file.name,size:file.size,status:'uploading',progress:0,url:''};mgFiles.push(item);mgRenderFiles();
+ const image=/^image\/(jpeg|png|webp|gif|tiff|heic|heif)$/.test(file.type)||/\.(jpe?g|png|webp|gif|tiff?|heic|heif)$/i.test(file.name);
+ const fd=new FormData();fd.append('file',file);fd.append('upload_preset',MG_FORM.preset);
+ const xhr=new XMLHttpRequest();xhr.open('POST',`https://api.cloudinary.com/v1_1/${MG_FORM.cloud}/${image?'image':'raw'}/upload`);
+ xhr.upload.onprogress=e=>{if(e.lengthComputable){item.progress=e.loaded/e.total;mgRenderFiles()}};
+ xhr.onload=()=>{try{const r=JSON.parse(xhr.responseText);if(xhr.status<300&&r.secure_url){item.status='done';item.url=r.secure_url}else item.status='error'}catch{item.status='error'}mgRenderFiles()};
+ xhr.onerror=()=>{item.status='error';mgRenderFiles()};
+ xhr.send(fd);
+}
+function mgAddFiles(list){
+ const note=document.querySelector('#file-message');if(note)note.textContent='';
+ [...(list||[])].forEach(file=>{
+  if(mgFiles.length>=MG_FORM.maxFiles){if(note)note.textContent=`Up to ${MG_FORM.maxFiles} files. Please email any others.`;return}
+  if(file.size>MG_FORM.maxMB*1048576){if(note)note.textContent=`${file.name} is over ${MG_FORM.maxMB} MB. Please email larger files.`;return}
+  mgUpload(file);
+ });
+}
+const dropZone=document.querySelector('#file-drop'),fileInput=document.querySelector('#file-input');
+dropZone?.addEventListener('click',()=>fileInput?.click());
+dropZone?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fileInput?.click()}});
+dropZone?.addEventListener('dragover',e=>{e.preventDefault();dropZone.classList.add('is-over')});
+dropZone?.addEventListener('dragleave',()=>dropZone.classList.remove('is-over'));
+dropZone?.addEventListener('drop',e=>{e.preventDefault();dropZone.classList.remove('is-over');mgAddFiles(e.dataTransfer.files)});
+fileInput?.addEventListener('change',()=>{mgAddFiles(fileInput.files);fileInput.value=''});
 enquiryForm?.addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget;
  if(form.dataset.sending==='true'||!form.reportValidity())return;
  const status=document.querySelector('#form-status'),button=form.querySelector('[type="submit"]');
- const files=[...form.elements.attachments.files];
- if(files.reduce((n,f)=>n+f.size,0)>25*1024*1024){status.textContent='Please keep attachments under 25 MB in total, or email them separately.';return;}
- const data=new FormData();data.append('fi-sender-fullName',form.elements.name.value.trim());data.append('fi-sender-email',form.elements.email.value.trim());
- data.append('fi-text-brand','Marla Garden');data.append('fi-text-message',enquiryText(form));
- files.forEach(file=>data.append('fi-file-attachments[]',file));
+ if(mgFiles.some(f=>f.status==='uploading')){status.textContent='Please wait a moment, your files are still uploading.';return;}
+ const done=mgFiles.filter(f=>f.status==='done');
+ const attachments=done.map((f,i)=>`(${i+1}) ${f.name} : ${f.url} `).join(' | ');
+ const payload={
+  _subject:'New Marla Garden enquiry - marlagarden.co.uk',_replyto:form.elements.email.value.trim(),_cc:MG_FORM.cc,_template:'table',_captcha:'false',
+  Name:form.elements.name.value.trim(),Email:form.elements.email.value.trim(),'London postcode':form.elements.postcode.value.trim(),
+  'Design reference':form.elements.model.value.trim()||'Still exploring','Design direction':form.elements.style.value,
+  'Approximate dimensions':form.elements.dimensions.value.trim()||'To be discussed','Plans':form.elements.brief.value.trim(),
+  Attachments:attachments||'None',_honey:form.elements._honey?.value||''
+ };
  form.dataset.sending='true';button.disabled=true;const label=button.innerHTML;button.textContent='Sending…';status.textContent='Sending your enquiry…';
  try{
-  const response=await fetch(form.dataset.endpoint,{method:'POST',headers:{Accept:'application/json'},body:data,signal:AbortSignal.timeout(30000)});
+  const response=await fetch(MG_FORM.endpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(30000)});
   const result=await response.json();
-  if(!response.ok||result.success!==true)throw new Error('submission failed');
-  status.textContent='Thank you. Your Marla Garden enquiry has been received.';
-  form.reset();document.querySelector('#brief-copy').hidden=true;
+  if(!response.ok||String(result.success)!=='true')throw new Error('submission failed');
+  status.textContent='Thank you. Your Marla Garden enquiry has been received. We will be in touch shortly.';
+  form.reset();mgFiles.length=0;mgRenderFiles();document.querySelector('#brief-copy').hidden=true;
   updateWhatsAppBrief();
  }catch(error){
   status.textContent=error.name==='TimeoutError'?'We could not confirm delivery. Your details are still here. Please contact us by email or WhatsApp before sending again.':'Your enquiry could not be confirmed. Your details are still here. Please try again or contact us by email or WhatsApp.';
