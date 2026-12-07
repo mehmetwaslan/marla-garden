@@ -30,6 +30,7 @@ https://www.marlastone.co.uk/guides/quartzite-kitchen-worktops-london
 https://www.marlastone.co.uk/guides/specialist-natural-stone-installation-london
 https://www.marlastone.co.uk/guides/stone-cladding-interior-exterior-london
 https://www.marlastone.co.uk/guides/travertine-interiors-london
+https://www.marlastone.co.uk/home-preview
 https://www.marlastone.co.uk/in-stock
 https://www.marlastone.co.uk/in-stock/deep-green-marble-block-m1439-20mm-polished
 https://www.marlastone.co.uk/in-stock/green-onyx-20mm-polished
@@ -467,9 +468,11 @@ https://www.marlastone.co.uk/materials/black-granite
 https://www.marlastone.co.uk/materials/black-marble
 https://www.marlastone.co.uk/materials/brown-granite
 https://www.marlastone.co.uk/materials/brown-marble
+https://www.marlastone.co.uk/materials/calacatta-marble
 https://www.marlastone.co.uk/materials/cream-marble
 https://www.marlastone.co.uk/materials/emperador-marble
 https://www.marlastone.co.uk/materials/granite
+https://www.marlastone.co.uk/materials/granite-worktops
 https://www.marlastone.co.uk/materials/green-granite
 https://www.marlastone.co.uk/materials/green-marble
 https://www.marlastone.co.uk/materials/grey-granite
@@ -484,6 +487,7 @@ https://www.marlastone.co.uk/materials/onyx
 https://www.marlastone.co.uk/materials/pink-marble
 https://www.marlastone.co.uk/materials/quartz
 https://www.marlastone.co.uk/materials/quartzite
+https://www.marlastone.co.uk/materials/quartzite-worktops
 https://www.marlastone.co.uk/materials/red-granite
 https://www.marlastone.co.uk/materials/red-marble
 https://www.marlastone.co.uk/materials/semi-precious
