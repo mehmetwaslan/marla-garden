@@ -33,8 +33,11 @@ https://www.marlastone.co.uk/guides/travertine-interiors-london
 https://www.marlastone.co.uk/guides/travertine-search-trends-uk
 https://www.marlastone.co.uk/home-preview
 https://www.marlastone.co.uk/in-stock
+https://www.marlastone.co.uk/in-stock/dark-emperador-bookmatched-pair-20mm-polished
 https://www.marlastone.co.uk/in-stock/deep-green-marble-block-m1439-20mm-polished
+https://www.marlastone.co.uk/in-stock/emperador-white-marble-20mm-polished
 https://www.marlastone.co.uk/in-stock/green-onyx-20mm-polished
+https://www.marlastone.co.uk/in-stock/miami-beige-marble-20mm-polished
 https://www.marlastone.co.uk/in-stock/rosso-levanto-20mm-polished
 https://www.marlastone.co.uk/material/absolute-black
 https://www.marlastone.co.uk/material/adara-beige
@@ -232,6 +235,7 @@ https://www.marlastone.co.uk/material/elios-beige
 https://www.marlastone.co.uk/material/emerald-pearl
 https://www.marlastone.co.uk/material/emerald-vein-cut
 https://www.marlastone.co.uk/material/emotion-grey
+https://www.marlastone.co.uk/material/emperador-white
 https://www.marlastone.co.uk/material/eramosa-cross-cut
 https://www.marlastone.co.uk/material/eramosa-vein-cut
 https://www.marlastone.co.uk/material/explosion-blue
@@ -305,6 +309,7 @@ https://www.marlastone.co.uk/material/marmara-white
 https://www.marlastone.co.uk/material/marron-imperial
 https://www.marlastone.co.uk/material/massangis
 https://www.marlastone.co.uk/material/matarazzo
+https://www.marlastone.co.uk/material/miami-beige
 https://www.marlastone.co.uk/material/milas-lilac
 https://www.marlastone.co.uk/material/ming-green
 https://www.marlastone.co.uk/material/moca-creme
